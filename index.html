@@ -134,7 +134,7 @@
   .metric strong { display: block; margin-top: 4px; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.15; }
   .metric.ok strong { color: var(--ok); }
 
-  .visits { flex: 1; background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; }
+  .visits { flex: none; margin-top: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; }
   .visits h2 { font-size: 0.98rem; font-weight: 700; margin: 0 0 14px; }
   .row { margin-bottom: 14px; }
   .row:last-of-type { margin-bottom: 0; }
@@ -178,7 +178,7 @@
       color: #FFFFFF; font-weight: 700; font-size: 0.95rem; text-decoration: none;
     }
     h1 { font-size: 2.1rem; line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 28px; max-width: 26ch; }
-    .layout { flex: 1; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+    .layout { flex: 1; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
     .panel { padding: 28px; border-radius: 22px; }
     .panel h2 { font-size: 1.15rem; margin: 0 0 20px; }
     .fields { gap: 20px 16px; margin-bottom: 24px; }
@@ -248,7 +248,7 @@
             <p class="error" id="e-visitas" role="alert"></p>
           </div>
           <div class="field">
-            <label for="gasto">Gasto por visita</label>
+            <label for="gasto">Ticket promedio</label>
             <div class="input-wrap">
               <span class="prefix" aria-hidden="true">S/</span>
               <input type="number" id="gasto" class="has-prefix" min="0" step="0.5" value="25" inputmode="decimal" aria-describedby="e-gasto">
@@ -273,33 +273,6 @@
           <strong id="costoPlan">–</strong>
         </div>
       </form>
-    </section>
-
-    <section class="result" aria-live="polite" aria-label="Resultados">
-      <div class="hero">
-        <p class="hero-label">Ganancia neta mensual del programa</p>
-        <p class="hero-value" id="netoMes">–</p>
-        <p class="hero-sub" id="netoAnio">–</p>
-      </div>
-
-      <div class="metrics">
-        <div class="metric" id="mRoi">
-          <p>ROI mensual</p>
-          <strong id="roi">–</strong>
-        </div>
-        <div class="metric">
-          <p>Costo por visita adicional</p>
-          <strong id="costoVis">–</strong>
-        </div>
-        <div class="metric">
-          <p>Visitas adicionales</p>
-          <strong id="visAdic">–</strong>
-        </div>
-        <div class="metric">
-          <p>Visitas para cubrir el costo</p>
-          <strong id="visEq">–</strong>
-        </div>
-      </div>
 
       <div class="visits">
         <h2>Visitas e ingresos mensuales</h2>
@@ -325,6 +298,50 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="result" aria-live="polite" aria-label="Resultados">
+      <div class="hero">
+        <p class="hero-label">Ganancia neta mensual del programa</p>
+        <p class="hero-value" id="netoMes">–</p>
+        <p class="hero-sub" id="netoAnio">–</p>
+      </div>
+
+      <div class="metrics">
+        <div class="metric" id="mRoi">
+          <p>ROI mensual</p>
+          <strong id="roi">–</strong>
+        </div>
+        <div class="metric">
+          <p>Ganancia neta mensual</p>
+          <strong id="ganNeta">–</strong>
+        </div>
+        <div class="metric">
+          <p>Ingresos adicionales</p>
+          <strong id="ingAdicM">–</strong>
+        </div>
+        <div class="metric">
+          <p>Incremento de visitas (%)</p>
+          <strong id="incVis">–</strong>
+        </div>
+        <div class="metric">
+          <p>Visitas adicionales</p>
+          <strong id="visAdic">–</strong>
+        </div>
+        <div class="metric">
+          <p>Costo por visita adicional</p>
+          <strong id="costoVis">–</strong>
+        </div>
+        <div class="metric">
+          <p>Ganancia adicional mensual por cliente</p>
+          <strong id="ganCli">–</strong>
+        </div>
+        <div class="metric">
+          <p>Costo mensual por cliente</p>
+          <strong id="costoCli">–</strong>
+        </div>
+      </div>
+
     </section>
   </div>
 </main>
@@ -370,7 +387,7 @@
   }
 
   function limpiar() {
-    ["netoMes", "netoAnio", "netoBarra", "roi", "visEq", "costoVis", "visAdic", "visSin", "visCon", "ingSin", "ingCon", "aumento"]
+    ["netoMes", "netoAnio", "netoBarra", "roi", "ganNeta", "ingAdicM", "incVis", "visAdic", "costoVis", "ganCli", "costoCli", "visSin", "visCon", "ingSin", "ingCon", "aumento"]
       .forEach(id => $(id).textContent = "–");
     $("barSin").style.width = "0%";
     $("barCon").style.width = "0%";
@@ -423,9 +440,13 @@
     $("netoAnio").textContent = "Al año: " + (neto >= 0 ? "+ " : "− ") + soles(Math.abs(neto * 12));
 
     $("roi").textContent = porcentaje(roi);
-    $("visEq").textContent = isFinite(visEq) ? numero(Math.ceil(visEq)) + " visitas" : "–";
-    $("costoVis").textContent = isFinite(costoVis) ? solesDec(costoVis) : "–";
+    $("ganNeta").textContent = netoTxt;
+    $("ingAdicM").textContent = "+ " + soles(incremental);
+    $("incVis").textContent = "+ " + porcentaje(INCREMENTO_VISITAS);
     $("visAdic").textContent = "+ " + numero(visExtra);
+    $("costoVis").textContent = isFinite(costoVis) ? solesDec(costoVis) : "–";
+    $("ganCli").textContent = activos > 0 ? solesDec(gananciaBruta / activos) : "–";
+    $("costoCli").textContent = activos > 0 ? solesDec(COSTO_MENSUAL / activos) : "–";
 
     $("mRoi").classList.toggle("ok", roi >= 0);
 
