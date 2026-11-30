@@ -294,8 +294,11 @@
         </div>
 
         <div class="fixed">
-          <span>Costo fijo de Mis Recompensas al mes</span>
-          <strong>S/ 65</strong>
+          <div>
+            <span>Costo mensual de Mis Recompensas</span>
+            <small id="planTier" style="display:block;color:var(--muted);font-size:0.78rem;margin-top:2px">–</small>
+          </div>
+          <strong id="costoPlan">–</strong>
         </div>
       </form>
     </section>
@@ -311,7 +314,7 @@
         <div class="metric" id="mRoi">
           <p>ROI mensual</p>
           <strong id="roi">–</strong>
-          <small>ganancia neta sobre el costo de S/ 65</small>
+          <small>ganancia neta sobre el costo del plan</small>
         </div>
         <div class="metric">
           <p>Costo por visita adicional</p>
@@ -326,7 +329,7 @@
         <div class="metric">
           <p>Visitas para cubrir el costo</p>
           <strong id="visEq">–</strong>
-          <small>visitas extra necesarias para pagar los S/ 65</small>
+          <small>visitas extra necesarias para pagar el plan</small>
         </div>
       </div>
 
@@ -379,7 +382,13 @@
 <script>
   // Supuestos de la plataforma
   const INCREMENTO_VISITAS = 0.30; // aumento promedio de visitas (30 %)
-  const COSTO_MENSUAL = 65;        // costo fijo mensual (S/)
+  // Precio mensual del plan según clientes afiliados (S/).
+  // Más de 100 000 clientes: sin precio definido, se muestra "Consultar".
+  function costoPlan(afiliados) {
+    if (afiliados <= 10000) return 65;
+    if (afiliados <= 100000) return 134;
+    return null;
+  }
 
   const $ = id => document.getElementById(id);
   const soles = n => "S/ " + Math.round(n).toLocaleString("es-PE");
@@ -417,8 +426,22 @@
 
     if (activos === null || visitas === null || gasto === null || margen === null) {
       limpiar();
+      $("costoPlan").textContent = "–";
+      $("planTier").textContent = "–";
       return;
     }
+
+    const COSTO_MENSUAL = costoPlan(activos);
+    if (COSTO_MENSUAL === null) {
+      limpiar();
+      $("costoPlan").textContent = "Consultar";
+      $("planTier").textContent = "Más de 100 000 clientes afiliados";
+      return;
+    }
+    $("costoPlan").textContent = soles(COSTO_MENSUAL);
+    $("planTier").textContent = activos <= 10000
+      ? "Hasta 10 000 clientes afiliados"
+      : "De 10 001 a 100 000 clientes afiliados";
 
     const visSin = activos * visitas;
     const visCon = visSin * (1 + INCREMENTO_VISITAS);
